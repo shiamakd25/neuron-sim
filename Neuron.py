@@ -2,7 +2,7 @@ import numpy as np
 from constants import *
 
 def apply_pulse(t, pulse_strength):
-    if 10 <= t <= 11:
+    if (10 <= t <= 11) or (30 <= t <= 31):
         return pulse_strength
     
     return 0.0

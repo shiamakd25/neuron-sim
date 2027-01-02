@@ -1,6 +1,7 @@
 from neuron import Neuron
 from scipy.integrate import solve_ivp
 import matplotlib.pyplot as plt
+import numpy as np
 
 neuron = Neuron(-65.0)
 
@@ -32,11 +33,22 @@ neuron.m = solution.y[1]
 neuron.h = solution.y[2]
 neuron.n = solution.y[3]
 
+
+voltage_arr = np.array(neuron.voltage)
+time_arr = np.array(time)
+derivatives = np.column_stack((np.gradient(voltage_arr, time_arr), time_arr))
+
+times = derivatives[np.where(derivatives[:, 0] > 2)[0]][:, 1]
+splits = np.split(times, np.where(np.diff(times) > 0.5)[0] + 1)
+ranges = [(group[0], group[-1]) for group in splits if len(group) > 0]
+
 # Membrane Voltage Figure
 
 plt.figure(figsize=(10,5))
 
 plt.plot(time, neuron.voltage)
+for range in ranges:
+    plt.axvspan(range[0], range[1], color="red", alpha=0.4)
 
 plt.xlabel("Time (ms)")
 plt.ylabel("Membrane Voltage (mV)")
@@ -47,17 +59,17 @@ plt.show()
 
 # Ion Channel Figure
 
-plt.figure(figsize=(10, 5))
-
-plt.plot(time, neuron.m, label="Sodium activation (m)")
-plt.plot(time, neuron.h, label="Sodium inactivation (h)")
-plt.plot(time, neuron.n, label="Potassium activation (n)")
-
-plt.xlabel("Time (ms)")
-plt.ylabel("Gating variable value")
-plt.title("Ion Channel Gating Dynamics")
-
-plt.legend()
-plt.grid()
-
-plt.show()
+# plt.figure(figsize=(10, 5))
+# 
+# plt.plot(time, neuron.m, label="Sodium activation (m)")
+# plt.plot(time, neuron.h, label="Sodium inactivation (h)")
+# plt.plot(time, neuron.n, label="Potassium activation (n)")
+# 
+# plt.xlabel("Time (ms)")
+# plt.ylabel("Gating variable value")
+# plt.title("Ion Channel Gating Dynamics")
+# 
+# plt.legend()
+# plt.grid()
+# 
+# plt.show()
